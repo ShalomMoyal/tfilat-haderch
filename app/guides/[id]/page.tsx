@@ -67,7 +67,7 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ id
                   <div className="mt-4 space-y-4">
                     {guide.trips.map((trip) => (
                       <div key={trip.id} className="rounded-2xl border border-[#edf0ed] bg-[#f9f9f7] p-4">
-                        <h3 className="font-semibold">{trip.title}</h3>
+                        <h3 className="font-semibold"><Link href={`/trips/${trip.id}`} className="hover:text-[#d57561]">{trip.title}</Link></h3>
                         <p className="mt-2 text-sm text-[#718489]">{trip.description ?? 'A thoughtfully planned journey.'}</p>
                         <p className="mt-3 text-xs text-[#7d8d8f]">{[trip.city?.name, trip.country?.name].filter(Boolean).join(', ') || 'Location to be confirmed'}</p>
                       </div>

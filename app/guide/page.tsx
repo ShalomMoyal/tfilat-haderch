@@ -46,6 +46,7 @@ export default async function GuidePage() {
               <p>{profile.bio ?? 'Add a short bio to help travelers learn more about you.'}</p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/guide/apply" className="rounded-full bg-[#183f52] px-5 py-3 text-sm font-semibold text-white">Edit profile</Link>
+                <Link href="/dashboard/trips" className="rounded-full border border-[#c8d4d1] px-5 py-3 text-sm font-semibold">Manage trips</Link>
                 <Link href="/guides" className="rounded-full border border-[#c8d4d1] px-5 py-3 text-sm font-semibold">View public directory</Link>
               </div>
             </div>

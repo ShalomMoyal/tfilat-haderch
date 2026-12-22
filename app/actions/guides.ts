@@ -151,7 +151,7 @@ export async function getPublicGuideProfiles() {
         imageUrl: true,
         yearsExperience: true,
         user: { select: { id: true, name: true, image: true } },
-        _count: { select: { trips: true } },
+        _count: { select: { trips: { where: { status: 'ACTIVE' } } } },
       },
     })) as PublicGuideProfile[]
   } catch {

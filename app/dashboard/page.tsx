@@ -32,8 +32,28 @@ export default async function DashboardPage() {
       orderBy: { updatedAt: 'desc' },
       take: 12,
     }),
-    prisma.guideProfile.findUnique({ where: { userId: session.user.id } }),
+    prisma.guideProfile.findUnique({
+      where: { userId: session.user.id },
+      select: {
+        status: true,
+        user: { select: { role: true, isActive: true } },
+        trips: {
+          orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+          take: 20,
+          select: {
+            id: true,
+            title: true,
+            status: true,
+            country: { select: { name: true } },
+            city: { select: { name: true } },
+          },
+        },
+      },
+    }),
   ])
+  const activeGuide = guideProfile?.status === 'ACTIVE'
+    && guideProfile.user.isActive
+    && guideProfile.user.role === 'GUIDE'
 
   return (
     <main className="min-h-screen bg-[#f7f7f2] text-[#183f52]">
@@ -64,8 +84,8 @@ export default async function DashboardPage() {
               <Plus size={17} /> Create a minyan
             </Link>
             {guideProfile ? (
-              <Link href="/guide" className="inline-flex items-center justify-center rounded-full bg-[#e0eee5] px-5 py-3 text-sm font-semibold text-[#183f52]">
-                Guide profile
+              <Link href={activeGuide ? '/dashboard/trips' : '/guide'} className="inline-flex items-center justify-center rounded-full bg-[#e0eee5] px-5 py-3 text-sm font-semibold text-[#183f52]">
+                {activeGuide ? 'Manage trips' : 'Guide profile'}
               </Link>
             ) : (
               <Link href="/guide/apply" className="inline-flex items-center justify-center rounded-full bg-[#f6e2dc] px-5 py-3 text-sm font-semibold text-[#bd614f]">
@@ -149,6 +169,36 @@ export default async function DashboardPage() {
             </div>
           )}
         </section>
+
+        {activeGuide && (
+          <section className="mt-14">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-semibold">My trips</h2>
+                <p className="mt-1 text-sm text-[#718489]">Your trip submissions and approval status.</p>
+              </div>
+              <Link href="/dashboard/trips/new" className="rounded-full bg-[#183f52] px-4 py-2.5 text-sm font-semibold text-white">Create a trip</Link>
+            </div>
+            {guideProfile.trips.length ? (
+              <div className="grid gap-3 md:grid-cols-2">
+                {guideProfile.trips.map((trip) => (
+                  <Link key={trip.id} href={`/dashboard/trips/${trip.id}/edit`} className="rounded-2xl border border-[#dfe5e0] bg-white p-5 hover:border-[#a9c3b7]">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-semibold">{trip.title}</h3>
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${tripStatusClass[trip.status]}`}>{trip.status}</span>
+                    </div>
+                    <p className="mt-2 text-sm text-[#718489]">{[trip.city?.name, trip.country?.name].filter(Boolean).join(', ') || 'No location selected'}</p>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[#cbd9d3] bg-white/60 p-6 text-sm text-[#718489]">
+                You have not created a trip yet.
+                <Link href="/dashboard/trips/new" className="mt-3 block font-semibold text-[#d57561]">Create your first trip <ArrowRight className="ml-1 inline" size={14} /></Link>
+              </div>
+            )}
+          </section>
+        )}
       </section>
     </main>
   )
@@ -195,6 +245,13 @@ const productStatusClass = {
   REJECTED: 'bg-[#f6e2dc] text-[#a94f40]',
   INACTIVE: 'bg-[#e0ebef] text-[#356579]',
   EXPIRED: 'bg-[#e0ebef] text-[#356579]',
+} as const
+
+const tripStatusClass = {
+  PENDING: 'bg-[#f6edcf] text-[#8b6e25]',
+  ACTIVE: 'bg-[#e0eee5] text-[#467568]',
+  REJECTED: 'bg-[#f6e2dc] text-[#a94f40]',
+  INACTIVE: 'bg-[#e0ebef] text-[#356579]',
 } as const
 
 function List({ title, items, empty, emptyHref, emptyLabel }: { title: string; items: DashboardMinyanSummary[]; empty: string; emptyHref: string; emptyLabel: string }) {
